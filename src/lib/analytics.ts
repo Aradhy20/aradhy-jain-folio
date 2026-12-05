@@ -1,5 +1,5 @@
-export const GA_MEASUREMENT_ID = "G-QDMZLRNP6B";
-export const GTM_CONTAINER_ID = "GTM-57JWHC7B";
+export const GA_MEASUREMENT_ID = "G-ZRE4TWVT03";
+export const GTM_CONTAINER_ID = "GTM-KQSQZ7X9";
 export const CLARITY_PROJECT_ID = "zfwie8vxkv";
 
 declare global {

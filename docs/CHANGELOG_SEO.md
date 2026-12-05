@@ -96,4 +96,14 @@
 - **Verification results:**
   - `npm run lint`: passed (0 warnings, 0 errors).
   - `npm run build`: passed (40/40 static pages generated).
+- **Rollback command:** `git revert 07bfc5e`
+
+## Analytics ID Update (2026-12-05)
+- **What changed:** Updated `GA_MEASUREMENT_ID` to `G-ZRE4TWVT03` (matching live GA4 Web Stream `16484513797` for `https://aradhy-jain-portfolio.vercel.app`) and `GTM_CONTAINER_ID` to `GTM-KQSQZ7X9` in `src/lib/analytics.ts`.
+- **Files touched:**
+  - `src/lib/analytics.ts`
+  - `docs/CHANGELOG_SEO.md`
+- **Verification results:**
+  - `npm run lint`: passed (0 warnings, 0 errors).
+  - `npm run build`: passed (40/40 static pages generated).
 - **Rollback command:** `git revert HEAD`
