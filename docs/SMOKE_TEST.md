@@ -35,3 +35,7 @@
 - [ ] Run a Live Website Audit on `/` (`https://dsr.college` or `https://github.com`) and verify `200` JSON response with `finalUrl`, `heuristicScore`, `verifiedStrengths`, and `recommendations`.
 - [ ] Test an internal/loopback URL (e.g. `http://127.0.0.1` or `http://localhost`) and confirm `400` rejection.
 - [ ] Test a URL that redirects to a private IP or > 3 hops and confirm `400` rejection.
+
+## Stage 7 – Housekeeping
+- [ ] Fetch `/sitemap.xml` locally and confirm `<lastmod>` appears only where real dates exist (`/blog`, `/blog/[slug]`, `/privacy`, `/terms`, and projects with `lastModified`) and is omitted elsewhere.
+- [ ] Visit `/services/non-existent-slug` and confirm `<title>` is `Service Not Found | Aradhy Jain` (no duplicate suffix).

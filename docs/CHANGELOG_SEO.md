@@ -83,4 +83,17 @@
 - **Verification results:**
   - `npm run lint`: passed (0 warnings, 0 errors).
   - `npm run build`: passed (40/40 static pages generated).
+- **Rollback command:** `git revert fb94a80`
+
+## Stage 7 – Housekeeping (2026-12-05)
+- **What changed:** Updated `src/app/sitemap.ts` to derive `/blog` `lastModified` from `BLOG_POSTS` `updatedAt` and omit `lastModified` on routes without real date fields; fixed `"Service Not Found"` metadata title in `src/app/services/[slug]/page.tsx` to avoid doubling `%s | Aradhy Jain`; moved `@types/three` from `dependencies` to `devDependencies` in `package.json`.
+- **Files touched:**
+  - `src/app/sitemap.ts`
+  - `src/app/services/[slug]/page.tsx`
+  - `package.json`
+  - `docs/SMOKE_TEST.md`
+  - `docs/CHANGELOG_SEO.md`
+- **Verification results:**
+  - `npm run lint`: passed (0 warnings, 0 errors).
+  - `npm run build`: passed (40/40 static pages generated).
 - **Rollback command:** `git revert HEAD`

@@ -39,7 +39,7 @@ export function generateMetadata({ params }: PageProps): Metadata {
   const service = SERVICES_DATA[params.slug];
   if (!service) {
     return {
-      title: "Service Not Found | Aradhy Jain",
+      title: "Service Not Found",
     };
   }
 

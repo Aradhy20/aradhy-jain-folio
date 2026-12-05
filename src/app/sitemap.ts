@@ -6,34 +6,37 @@ import { BLOG_POSTS } from "@/data/blogData";
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aradhy-jain-portfolio.vercel.app";
 
+  const blogPosts = Object.values(BLOG_POSTS);
+  const latestBlogUpdatedAt = blogPosts.reduce<string | undefined>((latest, post) => {
+    if (!post.updatedAt) return latest;
+    if (!latest || post.updatedAt > latest) return post.updatedAt;
+    return latest;
+  }, undefined);
+
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}`,
-      lastModified: "2026-11-19T00:00:00.000Z",
       changeFrequency: "weekly",
       priority: 1.0,
     },
     {
       url: `${baseUrl}/services`,
-      lastModified: "2026-11-19T00:00:00.000Z",
       changeFrequency: "weekly",
       priority: 0.95,
     },
     {
       url: `${baseUrl}/blog`,
-      lastModified: "2026-11-19T00:00:00.000Z",
+      ...(latestBlogUpdatedAt ? { lastModified: latestBlogUpdatedAt } : {}),
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/freelance`,
-      lastModified: "2026-11-19T00:00:00.000Z",
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/freelance-web-developer-noida`,
-      lastModified: "2026-11-19T00:00:00.000Z",
       changeFrequency: "weekly",
       priority: 0.9,
     },
@@ -53,14 +56,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const serviceRoutes: MetadataRoute.Sitemap = Object.keys(SERVICES_DATA).map((slug) => ({
     url: `${baseUrl}/services/${slug}`,
-    lastModified: "2026-11-19T00:00:00.000Z",
     changeFrequency: "weekly",
     priority: 0.9,
   }));
 
-  const blogRoutes: MetadataRoute.Sitemap = Object.values(BLOG_POSTS).map((post) => ({
+  const blogRoutes: MetadataRoute.Sitemap = blogPosts.map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: post.updatedAt,
+    ...(post.updatedAt ? { lastModified: post.updatedAt } : {}),
     changeFrequency: "weekly",
     priority: 0.85,
   }));
