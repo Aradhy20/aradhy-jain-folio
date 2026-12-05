@@ -11,3 +11,15 @@
   - `npm run build`: passed (40/40 static pages generated; `/` First Load JS `206 kB`).
   - `npm audit`: exited 1 with 23 vulnerabilities (12 moderate, 9 high, 2 critical).
 - **Rollback command:** `git revert HEAD` (on `seo-fixes`, or delete branch if reverting to `seo/content-trust-remediation`).
+
+## Stage 1 – Next.js Patch (2026-12-05)
+- **What changed:** Patched `next`, `eslint-config-next`, and `@next/third-parties` from `14.2.16` to `14.2.35` (patch-level update only).
+- **Files touched:**
+  - `package.json`
+  - `package-lock.json`
+  - `docs/SMOKE_TEST.md`
+  - `docs/CHANGELOG_SEO.md`
+- **Verification results:**
+  - `npm run lint`: passed (0 warnings, 0 errors).
+  - `npm run build`: passed on Next.js `14.2.35` (40/40 static pages generated; `/` First Load JS `208 kB`, shared `87.5 kB`).
+- **Rollback command:** `git revert HEAD`
