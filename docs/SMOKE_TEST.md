@@ -26,3 +26,7 @@
 - [ ] Check GA4 **Admin → DebugView** on initial load of `/` and confirm whether `page_view` fires once or twice (GTM + `gtag`).
 - [ ] Click a Next.js `<Link>` (e.g. `/freelance`) and confirm how many `page_view` events fire on client-side navigation.
 - [ ] Review `docs/ANALYTICS_REPORT.md` and confirm whether to keep GTM-only or `gtag`-only.
+
+## Stage 5 – Security Headers (`HSTS` & `CSP-Report-Only`)
+- [ ] Inspect HTTP response headers on the Vercel preview (`curl -sI <preview-url>` or DevTools Network tab) and confirm `Strict-Transport-Security: max-age=31536000` (without `includeSubDomains` or `preload`) and `Content-Security-Policy-Report-Only` are present.
+- [ ] Open browser DevTools Console on `/`, `/freelance`, `/services/website-development`, and `/projects/paras-metal` and check for any `[Report Only]` CSP violation warnings before enforcing CSP.
