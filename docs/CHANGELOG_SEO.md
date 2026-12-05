@@ -72,4 +72,15 @@
 - **Verification results:**
   - `npm run lint`: passed (0 warnings, 0 errors).
   - `npm run build`: passed (40/40 static pages generated).
+- **Rollback command:** `git revert ec07fd7`
+
+## Stage 6 – `/api/audit` SSRF Redirect Hardening (2026-12-05)
+- **What changed:** Switched `fetch` in `src/app/api/audit/route.ts` from `redirect: "follow"` to `redirect: "manual"` with a `MAX_REDIRECTS = 3` hop limit, re-validating scheme (`http:`/`https:`), port (`80`/`443`), domain, DNS, and private/restricted IP ranges at every hop while preserving all existing limits and response shapes.
+- **Files touched:**
+  - `src/app/api/audit/route.ts`
+  - `docs/SMOKE_TEST.md`
+  - `docs/CHANGELOG_SEO.md`
+- **Verification results:**
+  - `npm run lint`: passed (0 warnings, 0 errors).
+  - `npm run build`: passed (40/40 static pages generated).
 - **Rollback command:** `git revert HEAD`

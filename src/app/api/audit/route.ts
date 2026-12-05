@@ -189,49 +189,88 @@ export async function POST(request: Request) {
       );
     }
 
-    if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
-      return NextResponse.json(
-        { error: "Only HTTP and HTTPS websites can be audited." },
-        { status: 400 }
-      );
+    const MAX_REDIRECTS = 3;
+
+    const validateUrlBasics = (urlObj: URL): string | null => {
+      if (urlObj.protocol !== "http:" && urlObj.protocol !== "https:") {
+        return "Only HTTP and HTTPS websites can be audited.";
+      }
+      if (urlObj.port && urlObj.port !== "80" && urlObj.port !== "443") {
+        return "Auditing custom port endpoints is not permitted.";
+      }
+      return null;
     }
 
-    // Standard web ports only
-    if (parsedUrl.port && parsedUrl.port !== "80" && parsedUrl.port !== "443") {
-      return NextResponse.json(
-        { error: "Auditing custom port endpoints is not permitted." },
-        { status: 400 }
-      );
+    const initialUrlError = validateUrlBasics(parsedUrl);
+    if (initialUrlError) {
+      return NextResponse.json({ error: initialUrlError }, { status: 400 });
     }
 
-    // 3. SSRF & Private IP Security Check
-    const domainSafety = await validateSafeDomain(parsedUrl.hostname);
-    if (!domainSafety.safe) {
-      return NextResponse.json(
-        { error: domainSafety.reason || "Audits are restricted to public internet domains." },
-        { status: 400 }
-      );
-    }
-
-    // 4. Perform Safe Server-Side Request with Strict Timeout & Size Limits
+    // 3. Perform Safe Server-Side Request with Per-Hop Redirect Re-Validation, Strict Timeout & Size Limits
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 6500); // 6.5s timeout
+    const timeoutId = setTimeout(() => controller.abort(), 6500); // 6.5s total timeout
 
     const startTime = performance.now();
-    let response: Response;
+    let currentUrl = parsedUrl;
+    let response: Response | null = null;
 
     try {
-      response = await fetch(parsedUrl.toString(), {
-        method: "GET",
-        signal: controller.signal,
-        redirect: "follow",
-        headers: {
-          "User-Agent":
-            "Mozilla/5.0 (compatible; AradhyJainPortfolioAuditBot/1.0; +https://aradhy-jain-portfolio.vercel.app)",
-          Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-          "Accept-Language": "en-US,en;q=0.5",
-        },
-      });
+      for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+        const hopUrlError = validateUrlBasics(currentUrl);
+        if (hopUrlError) {
+          return NextResponse.json({ error: hopUrlError }, { status: 400 });
+        }
+
+        const domainSafety = await validateSafeDomain(currentUrl.hostname);
+        if (!domainSafety.safe) {
+          return NextResponse.json(
+            { error: domainSafety.reason || "Audits are restricted to public internet domains." },
+            { status: 400 }
+          );
+        }
+
+        const hopResponse = await fetch(currentUrl.toString(), {
+          method: "GET",
+          signal: controller.signal,
+          redirect: "manual",
+          headers: {
+            "User-Agent":
+              "Mozilla/5.0 (compatible; AradhyJainPortfolioAuditBot/1.0; +https://aradhy-jain-portfolio.vercel.app)",
+            Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.5",
+          },
+        });
+
+        if (hopResponse.status >= 300 && hopResponse.status < 400) {
+          const location = hopResponse.headers.get("location");
+          await hopResponse.body?.cancel().catch(() => {});
+
+          if (!location) {
+            response = hopResponse;
+            break;
+          }
+
+          if (hop === MAX_REDIRECTS) {
+            return NextResponse.json(
+              { error: `Too many redirects (maximum ${MAX_REDIRECTS} hops allowed).` },
+              { status: 400 }
+            );
+          }
+
+          try {
+            currentUrl = new URL(location, currentUrl);
+          } catch {
+            return NextResponse.json(
+              { error: "Target returned an invalid redirect URL." },
+              { status: 400 }
+            );
+          }
+          continue;
+        }
+
+        response = hopResponse;
+        break;
+      }
     } catch (fetchErr: unknown) {
       clearTimeout(timeoutId);
       if (fetchErr instanceof Error && fetchErr.name === "AbortError") {
@@ -246,6 +285,13 @@ export async function POST(request: Request) {
       );
     } finally {
       clearTimeout(timeoutId);
+    }
+
+    if (!response) {
+      return NextResponse.json(
+        { error: "Could not establish connection to the domain." },
+        { status: 502 }
+      );
     }
 
     const responseDurationMs = Math.round(performance.now() - startTime);
@@ -280,7 +326,8 @@ export async function POST(request: Request) {
 
     // 5. Inspect Real Verified Measurements
     const headers = response.headers;
-    const isHttps = response.url.startsWith("https://");
+    const resolvedFinalUrl = response.url || currentUrl.toString();
+    const isHttps = resolvedFinalUrl.startsWith("https://");
     const statusCode = response.status;
 
     // Security Headers
@@ -455,7 +502,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       url: parsedUrl.toString(),
-      finalUrl: response.url,
+      finalUrl: resolvedFinalUrl,
       verifiedMeasurements: {
         httpStatus: statusCode,
         protocol: isHttps ? "HTTPS" : "HTTP",
