@@ -5,7 +5,13 @@ import { analytics } from "@/lib/analytics";
 import { motion } from "framer-motion";
 import { Mail, Phone, Send, ShieldCheck, Check, Loader2, MessageSquare } from "lucide-react";
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import {
+  CONTACT_SERVICE_OPTIONS,
+  CONTACT_TRANSFER_EVENT,
+  ContactTransferDetail,
+  mapServiceToContactOption,
+} from "@/lib/contactTransfer";
 
 type FormState = {
   name: string;
@@ -22,7 +28,7 @@ const initialState: FormState = {
   name: "",
   email: "",
   company: "",
-  service: "Starter Business Website",
+  service: CONTACT_SERVICE_OPTIONS[0],
   budgetRange: "Flexible / Discussion",
   timeline: "Within 1 Month",
   message: "",
@@ -42,6 +48,26 @@ export function Contact() {
       whatsappUrl: string;
     };
   } | null>(null);
+
+  useEffect(() => {
+    const handleTransfer = (event: Event) => {
+      const customEvent = event as CustomEvent<ContactTransferDetail>;
+      const detail = customEvent.detail;
+      if (!detail) return;
+
+      const mappedService = mapServiceToContactOption(detail.service);
+      setSubmittedResponse(null);
+      setErrorMsg("");
+      setForm((prev) => ({
+        ...prev,
+        message: detail.message,
+        ...(mappedService ? { service: mappedService } : {}),
+      }));
+    };
+
+    window.addEventListener(CONTACT_TRANSFER_EVENT, handleTransfer);
+    return () => window.removeEventListener(CONTACT_TRANSFER_EVENT, handleTransfer);
+  }, []);
 
   const handleInputInteraction = () => {
     if (!hasStartedForm) {

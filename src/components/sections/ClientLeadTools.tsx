@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { PORTFOLIO_DATA } from "@/data";
+import { dispatchContactTransfer } from "@/lib/contactTransfer";
 
 type ToolTab = "audit" | "brief" | "listing";
 
@@ -206,17 +207,10 @@ Website: https://aradhy-jain-portfolio.vercel.app/
   };
 
   const handleTransferToContact = (message: string, serviceTitle?: string) => {
+    dispatchContactTransfer({ message, service: serviceTitle });
     const contactElem = document.getElementById("contact");
     if (contactElem) {
       contactElem.scrollIntoView({ behavior: "smooth" });
-      const textarea = document.getElementById("contact-message") as HTMLTextAreaElement | null;
-      if (textarea) {
-        textarea.value = message;
-      }
-      if (serviceTitle) {
-        const select = document.getElementById("contact-service") as HTMLSelectElement | null;
-        if (select) select.value = serviceTitle;
-      }
     }
   };
 
