@@ -2,6 +2,7 @@
 
 import { PORTFOLIO_DATA } from "@/data";
 import { analytics } from "@/lib/analytics";
+import { getAttributionData } from "@/lib/attribution";
 import { motion } from "framer-motion";
 import { Mail, Phone, Send, ShieldCheck, Check, Loader2, MessageSquare } from "lucide-react";
 import Link from "next/link";
@@ -109,6 +110,7 @@ export function Contact() {
           timeline: form.timeline,
           message: form.message,
           honeypot: form.honeypot,
+          attribution: getAttributionData(),
         }),
       });
 

@@ -36,3 +36,18 @@
   - `npm run lint`: passed (0 warnings, 0 errors).
   - `npm run build`: passed (40/40 static pages generated).
 - **Rollback command:** `git revert HEAD`
+
+## Stage 3 – `/api/inquiry` Hardening & Attribution (2026-12-05)
+- **What changed:** Hardened `POST /api/inquiry` with a 16 KB max body limit (`413`), max field lengths, strict allow-lists for `serviceCategory`, `budgetRange`, and `timeline`, HTML-escaping (`escapeHtml`) on all user-supplied and attribution values in email HTML, best-effort per-IP in-memory rate limiting (5 req / 10 min, serverless limitation documented), and non-PII server logging. Added `src/lib/attribution.ts` (`getAttributionData`) and passed `attribution` (`utm_source`, `utm_medium`, `utm_campaign`, `referrer`, `landing_path`) from all three forms without changing form UI.
+- **Files touched:**
+  - `src/lib/attribution.ts` (created)
+  - `src/app/api/inquiry/route.ts`
+  - `src/components/sections/Contact.tsx`
+  - `src/app/freelance/page.tsx`
+  - `src/components/services/ServiceInquiryForm.tsx`
+  - `docs/SMOKE_TEST.md`
+  - `docs/CHANGELOG_SEO.md`
+- **Verification results:**
+  - `npm run lint`: passed (0 warnings, 0 errors).
+  - `npm run build`: passed (40/40 static pages generated).
+- **Rollback command:** `git revert HEAD`

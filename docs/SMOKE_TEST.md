@@ -14,3 +14,9 @@
 - [ ] Open `/` and run a Live Website Audit or build a proposal in the **Proposal & Brief Builder** tab (`#audit-tool`), then click **Request Remediation Plan** / **Submit Proposal to Aradhy** / **Hire Me For Cataloging**.
 - [ ] Verify the page scrolls to `#contact`, the **Service / Project Type** dropdown updates to the matching option, and the **Project Description & Scope** textarea is populated.
 - [ ] Submit the form (with test name/email) and inspect the Network tab `POST /api/inquiry` payload to confirm both `serviceCategory` and `message` match the transferred values.
+
+## Stage 3 – `/api/inquiry` Hardening & Attribution
+- [ ] Submit an inquiry from `/`, `/freelance`, and `/services/website-development` with `?utm_source=test&utm_medium=cpc&utm_campaign=smoke` and verify `POST /api/inquiry` returns `200` and includes `attribution` in the request payload.
+- [ ] Test invalid `serviceCategory`, `budgetRange`, or `timeline` via `POST /api/inquiry` and confirm `400` response.
+- [ ] Test payload > 16 KB and confirm `413` response; test > 5 submissions in 10 minutes from the same IP and confirm `429` response.
+- [ ] Confirm server logs (`[INQUIRY_RECEIVED]`) contain only non-PII metadata (`serviceCategory`, `budgetRange`, `timeline`, `landing_path`, `receivedAt`).

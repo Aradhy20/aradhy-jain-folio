@@ -7,6 +7,7 @@ import { MagneticButton } from "@/components/ui/MagneticButton";
 import { PORTFOLIO_DATA } from "@/data";
 import { motion } from "framer-motion";
 import { analytics } from "@/lib/analytics";
+import { getAttributionData } from "@/lib/attribution";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -106,7 +107,10 @@ export default function FreelancePage() {
       const res = await fetch("/api/inquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          attribution: getAttributionData(),
+        }),
       });
 
       const data = await res.json();

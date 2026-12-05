@@ -3,6 +3,7 @@
 import { useState, FormEvent } from "react";
 import { Send, Loader2, CheckCircle2, MessageSquare, Mail } from "lucide-react";
 import { analytics } from "@/lib/analytics";
+import { getAttributionData } from "@/lib/attribution";
 import Link from "next/link";
 
 interface ServiceInquiryFormProps {
@@ -70,7 +71,10 @@ export function ServiceInquiryForm({
       const response = await fetch("/api/inquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          attribution: getAttributionData(),
+        }),
       });
 
       const data = await response.json();
