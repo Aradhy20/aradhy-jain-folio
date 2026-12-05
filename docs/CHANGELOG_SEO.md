@@ -10,7 +10,7 @@
   - `npm run lint`: passed (0 warnings, 0 errors).
   - `npm run build`: passed (40/40 static pages generated; `/` First Load JS `206 kB`).
   - `npm audit`: exited 1 with 23 vulnerabilities (12 moderate, 9 high, 2 critical).
-- **Rollback command:** `git revert HEAD` (on `seo-fixes`, or delete branch if reverting to `seo/content-trust-remediation`).
+- **Rollback command:** `git revert HEAD` (on Stage 3) (on `seo-fixes`, or delete branch if reverting to `seo/content-trust-remediation`).
 
 ## Stage 1 – Next.js Patch (2026-12-05)
 - **What changed:** Patched `next`, `eslint-config-next`, and `@next/third-parties` from `14.2.16` to `14.2.35` (patch-level update only).
@@ -22,7 +22,7 @@
 - **Verification results:**
   - `npm run lint`: passed (0 warnings, 0 errors).
   - `npm run build`: passed on Next.js `14.2.35` (40/40 static pages generated; `/` First Load JS `208 kB`, shared `87.5 kB`).
-- **Rollback command:** `git revert HEAD`
+- **Rollback command:** `git revert HEAD` (on Stage 3)
 
 ## Stage 2 – Proposal → Contact Transfer Fix (2026-12-05)
 - **What changed:** Replaced direct DOM `.value` mutation in `ClientLeadTools.tsx` with a typed `CustomEvent` (`portfolio:transfer-to-contact`) and service option mapper in `src/lib/contactTransfer.ts`. `Contact.tsx` listens for the event and updates controlled React `form` state (`service`, `message`), ensuring transferred data renders in the UI and is included in `POST /api/inquiry`. Also aligned `Contact.tsx` `initialState.service` with the first `<select>` option.
@@ -30,6 +30,17 @@
   - `src/lib/contactTransfer.ts` (created)
   - `src/components/sections/ClientLeadTools.tsx`
   - `src/components/sections/Contact.tsx`
+  - `docs/SMOKE_TEST.md`
+  - `docs/CHANGELOG_SEO.md`
+- **Verification results:**
+  - `npm run lint`: passed (0 warnings, 0 errors).
+  - `npm run build`: passed (40/40 static pages generated).
+- **Rollback command:** `git revert HEAD` (on Stage 3)
+
+## Stage 4 – Analytics Audit Report (2026-12-05)
+- **What changed:** Added `docs/ANALYTICS_REPORT.md` analyzing `GoogleTagManager`, `GoogleAnalytics`, `AnalyticsNavigationTracker`, `SectionViewTracker`, Microsoft Clarity, `@vercel/analytics`, and `@vercel/speed-insights` for duplicate `page_view` / event firing and JS cost, with a proposal awaiting GA4 DebugView confirmation. No scripts were removed.
+- **Files touched:**
+  - `docs/ANALYTICS_REPORT.md` (created)
   - `docs/SMOKE_TEST.md`
   - `docs/CHANGELOG_SEO.md`
 - **Verification results:**
@@ -45,6 +56,17 @@
   - `src/components/sections/Contact.tsx`
   - `src/app/freelance/page.tsx`
   - `src/components/services/ServiceInquiryForm.tsx`
+  - `docs/SMOKE_TEST.md`
+  - `docs/CHANGELOG_SEO.md`
+- **Verification results:**
+  - `npm run lint`: passed (0 warnings, 0 errors).
+  - `npm run build`: passed (40/40 static pages generated).
+- **Rollback command:** `git revert HEAD` (on Stage 3)
+
+## Stage 4 – Analytics Audit Report (2026-12-05)
+- **What changed:** Added `docs/ANALYTICS_REPORT.md` analyzing `GoogleTagManager`, `GoogleAnalytics`, `AnalyticsNavigationTracker`, `SectionViewTracker`, Microsoft Clarity, `@vercel/analytics`, and `@vercel/speed-insights` for duplicate `page_view` / event firing and JS cost, with a proposal awaiting GA4 DebugView confirmation. No scripts were removed.
+- **Files touched:**
+  - `docs/ANALYTICS_REPORT.md` (created)
   - `docs/SMOKE_TEST.md`
   - `docs/CHANGELOG_SEO.md`
 - **Verification results:**

@@ -20,3 +20,9 @@
 - [ ] Test invalid `serviceCategory`, `budgetRange`, or `timeline` via `POST /api/inquiry` and confirm `400` response.
 - [ ] Test payload > 16 KB and confirm `413` response; test > 5 submissions in 10 minutes from the same IP and confirm `429` response.
 - [ ] Confirm server logs (`[INQUIRY_RECEIVED]`) contain only non-PII metadata (`serviceCategory`, `budgetRange`, `timeline`, `landing_path`, `receivedAt`).
+
+## Stage 4 – Analytics DebugView Verification (Before Any Script Removal)
+- [ ] Open the preview deployment in Chrome with the Google Analytics Debugger extension or GTM Preview mode.
+- [ ] Check GA4 **Admin → DebugView** on initial load of `/` and confirm whether `page_view` fires once or twice (GTM + `gtag`).
+- [ ] Click a Next.js `<Link>` (e.g. `/freelance`) and confirm how many `page_view` events fire on client-side navigation.
+- [ ] Review `docs/ANALYTICS_REPORT.md` and confirm whether to keep GTM-only or `gtag`-only.
